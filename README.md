@@ -58,6 +58,8 @@ The built-in **web fetch** tool uses `r.jina.ai` to retrieve the requested URL. 
 
 ## Development
 
+[Agent instructions](AGENTS.md) · [Open ADR gaps](ADR-GAPS.md) · [Critical proposals](ADR-CRITICAL-TASKS.md)
+
 Use Node.js 22.13+ and npm:
 
 ```sh
