@@ -2,7 +2,7 @@
 
 [Guida operativa](AGENTS.md) · [Proposte critiche](ADR-CRITICAL-TASKS.md)
 
-Analisi del 20 dicembre 2026 su `main` a `b52eb6e`. Consultazione facoltativa. P0 indica un rischio di perdita di dati, P1 priorità alta, P2 media. Le voci G riguardano requisiti obbligatori (MUST). I riscontri riguardano il codice e le prove indicate, senza accessi alla produzione.
+Consultazione facoltativa. P0 indica un rischio di perdita di dati, P1 priorità alta, P2 media. Le voci G riguardano requisiti obbligatori (MUST). I riscontri riguardano il codice e le prove indicate, senza accessi alla produzione.
 
 ## Da adeguare
 
@@ -18,17 +18,9 @@ Chi salva deve sapere cosa potrà rileggere. [saveState](src/js/persistence.js#L
 
 ### G02 · P1 · ADR-001 · I percorsi browser usano direttamente Chrome
 
-[Impostazioni](scripts/test_settings_ui.mjs#L130) e [risorse](scripts/test_build_resources.mjs#L106) avviano Chrome e guidano il browser via protocollo DevTools. I test coprono flussi reali, ma manca Playwright nelle dipendenze e nella CI. Le verifiche end-to-end non hanno quindi l'esecuzione comune prevista.
+[Impostazioni](scripts/test_settings_ui.mjs#L130) e [risorse](scripts/test_build_resources.mjs#L106) avviano Chrome e guidano il browser via protocollo DevTools. I test coprono flussi reali, ma manca Playwright nelle [dipendenze](package.json). Le verifiche end-to-end non hanno quindi l'esecuzione comune prevista.
 
-**Chiusura** — Versionare Playwright e portare progressivamente i flussi conservando le asserzioni esistenti, incluse riapertura, condivisione senza credenziali, provider simulato ed edizioni offline. Dimostrare che gli E2E attesi girano sia in locale sia in CI.
-
-<a id="g03"></a>
-
-### G03 · P1 · ADR-001 e 005 · Il push di un ramo di lavoro salta la CI
-
-[CI](.github/workflows/ci.yml#L3) ascolta i push a `main`, le PR e gli avvii manuali o da altro workflow. Con integrazione diretta il primo riscontro automatico può arrivare solo dopo il merge.
-
-**Chiusura** — Dimostrare una CI automatica riuscita sullo SHA del ramo di lavoro e poi su quello integrato, mantenendo la pubblicazione riservata ai tag. Per sola documentazione interna possono bastare controlli sui contenuti.
+**Chiusura** — Versionare Playwright e portare progressivamente tutti gli E2E, incluse riapertura, condivisione senza credenziali, provider simulato ed edizioni offline. Documentare l'esecuzione locale e verificare la copertura equivalente prima di ritirare le prove esistenti.
 
 <a id="g04"></a>
 
@@ -45,6 +37,14 @@ Dopo l'upload [Release](.github/workflows/release.yml#L67) cerca “tabs.chat”
 [Release](.github/workflows/release.yml#L32) confronta tag e manifest e calcola le impronte delle due edizioni. Usa poi `--clobber` anche per una release esistente, senza confrontare le impronte pubblicate. Byte diversi potrebbero circolare con lo stesso identificativo.
 
 **Chiusura** — Simulare un nuovo tentativo con contenuto identico, pubblicazione incompleta e contenuto diverso. Conservare i file già verificati, completare soltanto quelli mancanti e fermarsi se cambia un'impronta. Assegnare una nuova versione alla build diversa.
+
+<a id="g07"></a>
+
+### G07 · P1 · ADR-001, 002 e 010 · Manca il collaudo del pacchetto prima dell'installazione
+
+I test di [interfaccia](scripts/test_settings_ui.mjs#L60) e [risorse](scripts/test_build_resources.mjs#L68) usano build temporanee. La [CI](.github/workflows/ci.yml#L49) genera poi una nuova build per il sito. [Release](.github/workflows/release.yml#L64) estrae l'archivio e avvia l'[upload](deploy/upload.sh#L7) dopo il solo controllo che HTML e JavaScript siano non vuoti. Un pacchetto diverso da quello provato può arrivare su S3.
+
+**Chiusura** — Collegare l'archivio al commit e alla sua impronta, provare in isolamento il sito estratto e distribuire solo i file così verificati, anche in caso di riuso. Dimostrare senza AWS che un archivio alterato o una prova funzionale fallita bloccano l'upload. Allineare la [guida](docs/deployment.md#github-release-automation) al controllo effettivo.
 
 <a id="g06"></a>
 
