@@ -43,6 +43,12 @@ The check itself does not require a pull request. Open a PR only if Claudio asks
 7. After merge inspect the resulting commit and diff. Repeat checks affected by conflicts or behavior changes. After every push verify the remote SHA. After pushing `main`, align the primary checkout with it if safe and idle, otherwise preserve it and explain what remains. Propose cleanup and remove only approved, fully integrated, unused local and remote feature branches and extra worktrees from this activity with no work to preserve.
 8. On completion, interruption or handoff report each repository, branch, your changes and earlier ones, commit, push, merge, checks and remaining work. Propose the next step until closure.
 
+## Choosing the release version (ADR-010)
+
+Compare all changes since the component’s last release on the same line. Propose a `MAJOR.MINOR.PATCH` version and explain the highest impact, including in `0.x`. Use `PATCH` for compatible fixes and maintenance, `MINOR` for backward-compatible features and `MAJOR` for breaking changes or an explicitly agreed maturity milestone. Reset lower components to zero. Internal documentation changes outside the package need no version bump.
+
+Keep the package and annotated tag aligned. Preserve the prerelease suffix when applicable and check the deployment target even for a beta.
+
 ## Pushing a version tag deploys the site
 
 Check the [release workflow](.github/workflows/release.yml), [distribution guide](docs/deployment.md), account and targets. Every `v*` tag push triggers verification. Use an annotated `v<package.json version>` tag. A match can publish both standalone editions and SHA256SUMS to GitHub Releases and deploy the site to S3 and CloudFront, even for prereleases.
